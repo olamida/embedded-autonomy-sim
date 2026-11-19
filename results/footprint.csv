@@ -1,0 +1,5 @@
+target,variant,text_bytes,helper_call_sites,helpers
+ATmega328P (8-bit AVR),float,1256,40,__addsf3 __divsf3 __floatsisf __gtsf2 __ltsf2 __mulsf3 __subsf3
+ATmega328P (8-bit AVR),fixed,1476,5,__mulsi3
+"Cortex-M0 (32-bit, no FPU)",float,568,40,__aeabi_fadd __aeabi_fcmpgt __aeabi_fcmplt __aeabi_fdiv __aeabi_fmul __aeabi_fsub __aeabi_i2f
+"Cortex-M0 (32-bit, no FPU)",fixed,380,0,
