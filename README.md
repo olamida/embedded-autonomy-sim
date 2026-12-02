@@ -60,6 +60,7 @@ Closed loop, 2 tracks x speed scale 1x and 3x, IR noise 0.05, two blockers per l
 
 The helper-call count matters more than bytes: every `__mulsf3`/`__addsf3` is a software routine costing tens of
 cycles on a chip without an FPU. On the AVR the fixed version is *larger* in bytes (32-bit multiplies via `__mulsi3`); I did not measure cycles.
+Byte counts depend on the clang/LLVM version; regenerate them with the same compiler build before comparing.
 
 ## A bug the experiments found
 At Q15 the error state `e = +1.0` equals 2^15, which does not fit the `int16` I used to store it; it wrapped to -1.0 and, on the next
