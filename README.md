@@ -2,15 +2,39 @@
 
 ![ci](https://github.com/olamida/embedded-autonomy-sim/actions/workflows/ci.yml/badge.svg)
 
-
 A small obstacle-aware line-following controller written **twice in C**: a float reference and a
 **fixed-point version with a run-time word length (1-15 fractional bits)**, no division and no libm.
 The C code is driven from Python (ctypes) inside a seeded 2D differential-drive simulator, so the
-question "how few bits can the controller get away with?" is answered by closed-loop experiments, and
+question "how few bits can the controller get away with, so that it fits an FPU-less microcontroller without breaking closed-loop behaviour?" is answered by closed-loop experiments, and
 the code size is measured by cross-compiling for an 8-bit AVR and a Cortex-M0. **No hardware
 is involved**; compilation only. Built to connect my MSc work in embedded systems to autonomy research.
 
 ![word length](figures/fig_wordlength.png)
+
+## At a glance
+
+![Infographic summarising the embedded-autonomy-sim results](figures/infographic.png)
+
+![Animation: Replay of three laps (seed 0) of the repo's own C controllers, 3x speed.](figures/anim_laps.gif)
+
+*Replay of three laps (seed 0) of the repo's own C controllers, 3x speed. Regenerate with `python experiments/make_media.py`.*
+
+## Research context
+
+**Problem.** Low-cost robots, AGVs and drones often run on microcontrollers without a floating-point unit (Cortex-M0+, AVR). Float code on such parts pulls in software floating-point routines that cost flash, cycles and energy, but shrinking the arithmetic blindly breaks the control loop. **Decision it informs:** how many fractional bits a line-following/obstacle controller needs before closed-loop behaviour fails, and what the fixed-point version costs in code size and helper calls on a given core.
+
+**Published methods this repository implements or compares.**
+* **Q-format fixed-point arithmetic** with round-to-nearest, a run-time word length, and no division or libm (standard embedded practice; no new method is claimed).
+* **Closed-loop word-length sweep** against a float reference rather than open-loop error alone, so decision-boundary effects (not only arithmetic error) are visible.
+* **Cross-compilation footprint counting** (bytes and soft-float helper call sites) on AVR and Cortex-M0. Integer-only inference of the kind formalised by Jacob et al. (2018) is the same engineering idea applied to neural networks; see [`tinyml-edge-lab`](../tinyml-edge-lab).
+
+**Industry tools this maps to (next steps, not used here).** Simulation: Webots / Gazebo with ROS 2 for physics-faithful tests. Embedded: avr-gcc, arm-none-eabi-gcc/clang, PlatformIO; Renode or vendor simulators for cycle counts; MATLAB Fixed-Point Designer is the commercial equivalent of the word-length study. None is used here.
+
+**Open research questions.**
+* What are the real cycle and energy costs on a Cortex-M0+ or AVR (Renode or a dev board), not just bytes and helper-call counts?
+* Does re-tuning the gains per word length move the failure threshold below Q5?
+* How do interrupt timing, ADC quantisation and sensor latency change the minimum word length?
+
 
 ## What it contains
 * `c/controller.{h,c}`: PD line following (5 IR sensors) + speed scaling from the nearest of 3 ultrasonic beams, float and fixed variants.
@@ -57,21 +81,6 @@ python experiments/measure_footprint.py && python experiments/make_figures.py
 ```
 MIT licensed.
 
+## References
 
-## Simulated animation
-
-[![Fixed-point controller completing a lap with a blocker](figures/demo_lap.gif)](figures/demo_lap.gif)
-
-*Fixed-point controller completing a lap with a blocker. Regenerate with `python experiments/make_animation.py`; the frames are produced by this project's own simulator.*
-
-
-## How this connects
-
-Shares embedded-numerics concerns with [`iot-energy-lab`](https://github.com/olamida/iot-energy-lab); supplies the low-level control layer discussed in [`stc-corridors`](https://github.com/olamida/stc-corridors).
-
-## Portfolio documentation
-
-- [`APP-GUIDE.md`](APP-GUIDE.md) — work executed and work still to do.
-- [`USER-GUIDE.md`](USER-GUIDE.md) — end-user manual.
-- [`PENDING-TASKS.md`](PENDING-TASKS.md) — AI session-continuity ledger.
-- [`SYSTEM-DOCUMENTATION.md`](SYSTEM-DOCUMENTATION.md) — developer/architecture reference.
+1. Jacob, B. et al. (2018). Quantization and training of neural networks for efficient integer-arithmetic-only inference. *CVPR 2018*. arXiv:1712.05877
